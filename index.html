@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chalk Talk — Shared Chalkboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Patrick+Hand&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+    <div class="wood-frame">
+        <!-- Top Bar -->
+        <header class="top-bar">
+            <div class="brand">
+                <h1>Chalk Talk</h1>
+                <p class="subtitle">Draw Together in real time</p>
+            </div>
+
+            <div class="room-controls">
+                <button id="createRoomBtn" class="btn btn-yellow">Create Room</button>
+
+                <div class="join-group">
+                    <input type="text" id="roomCodeInput" placeholder="6-char code" maxlength="6"
+                        aria-label="Room code" />
+                    <button id="joinRoomBtn" class="btn btn-blue">Join Room</button>
+                </div>
+
+                <div id="inviteGroup" class="invite-group hidden">
+                    <button id="roomBadge" class="room-badge" title="Click to copy room code"></button>
+                    <button id="copyLinkBtn" class="btn btn-outline" title="Copy shareable invite link">Copy
+                        Link</button>
+                </div>
+
+                <div class="status-group">
+                    <div class="status-pill">
+                        <span id="statusDot" class="status-dot"></span>
+                        <span id="statusText">Solo Mode</span>
+                    </div>
+                    <button id="retryBtn" class="btn btn-pink hidden">Retry</button>
+                    <button id="helpBtn" class="btn-help" title="How to use Chalk Talk"
+                        aria-label="Open welcome guide">?</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Friendly Error Banner -->
+        <div id="errorBanner" class="error-banner hidden" role="alert">
+            <span id="errorText"></span>
+            <button id="errorCloseBtn" class="error-close" aria-label="Dismiss message">&times;</button>
+        </div>
+
+        <!-- Main Workspace -->
+        <main class="workspace">
+            <!-- Chalkboard Canvas Section -->
+            <section class="board-section">
+                <div class="toolbar">
+                    <!-- Mode Tools -->
+                    <div class="tool-group" aria-label="Drawing tools">
+                        <button id="penBtn" class="btn btn-outline active">Pen</button>
+                        <button id="eraserBtn" class="btn btn-outline">Eraser</button>
+                    </div>
+
+                    <!-- 6 Chalk Colors -->
+                    <div class="tool-group colors-group" aria-label="Chalk colors">
+                        <button class="color-btn active" data-color="#f4f4ef" style="--swatch:#f4f4ef"
+                            title="Chalk White" aria-label="Chalk White"></button>
+                        <button class="color-btn" data-color="#f7e695" style="--swatch:#f7e695" title="Pastel Yellow"
+                            aria-label="Pastel Yellow"></button>
+                        <button class="color-btn" data-color="#f4b6c2" style="--swatch:#f4b6c2" title="Pastel Pink"
+                            aria-label="Pastel Pink"></button>
+                        <button class="color-btn" data-color="#a8d8ea" style="--swatch:#a8d8ea" title="Pastel Blue"
+                            aria-label="Pastel Blue"></button>
+                        <button class="color-btn" data-color="#b8e6c1" style="--swatch:#b8e6c1" title="Pastel Mint"
+                            aria-label="Pastel Mint"></button>
+                        <button class="color-btn" data-color="#d5c2f0" style="--swatch:#d5c2f0" title="Pastel Lavender"
+                            aria-label="Pastel Lavender"></button>
+                    </div>
+
+                    <!-- Brush Size Slider -->
+                    <div class="tool-group size-group">
+                        <label for="brushSize" class="size-label">Size <span id="brushSizeVal">5</span>px</label>
+                        <input type="range" id="brushSize" min="2" max="28" value="5" />
+                    </div>
+
+                    <!-- Board Actions -->
+                    <div class="tool-group actions-group">
+                        <button id="undoBtn" class="btn btn-outline" disabled>Undo</button>
+                        <button id="clearBtn" class="btn btn-pink">Clear</button>
+                        <button id="saveBtn" class="btn btn-blue">Download PNG</button>
+                    </div>
+                </div>
+
+                <div class="canvas-wrapper">
+                    <canvas id="boardCanvas"></canvas>
+                    <div id="drawingIndicator" class="drawing-indicator" aria-live="polite">
+                        <span class="drawing-dot"></span>
+                        <span id="drawingIndicatorText">Friend is drawing...</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Side Chat Panel -->
+            <aside class="chat-panel">
+                <div class="chat-header">
+                    <h2>Class Chat</h2>
+                    <input type="text" id="usernameInput" placeholder="Your name" maxlength="18"
+                        aria-label="Your display name" />
+                </div>
+
+                <div id="chatMessages" class="chat-messages" aria-live="polite">
+                    <div class="msg system">Welcome to Chalk Talk! Create a room or enter a 6-character code to draw
+                        together.</div>
+                </div>
+
+                <form id="chatForm" class="chat-form">
+                    <input type="text" id="chatInput" placeholder="Write a message..." autocomplete="off"
+                        maxlength="250" />
+                    <button type="submit" class="btn btn-yellow">Send</button>
+                </form>
+
+                <p class="p2p-note">Drawings and chat go directly between you and your friend.</p>
+            </aside>
+        </main>
+    </div>
+
+    <!-- Welcome Guide Modal -->
+    <div id="welcomeModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+        <div class="modal-card">
+            <button id="closeGuideBtn" class="modal-close" aria-label="Close welcome guide">&times;</button>
+            <h2 id="guideTitle">Welcome to Chalk Talk</h2>
+            <p class="guide-subtitle">Start drawing together in seconds:</p>
+
+            <ol class="guide-steps">
+                <li><span class="step-num">1</span> Create a Room.</li>
+                <li><span class="step-num">2</span> Share the link.</li>
+                <li><span class="step-num">3</span> Draw and chat together.</li>
+            </ol>
+
+            <p class="guide-note">Drawings and chat go directly between you and your friend.</p>
+
+            <button id="startDrawingBtn" class="btn btn-yellow guide-cta">Got it, let's draw!</button>
+        </div>
+    </div>
+
+    <!-- Pinned PeerJS CDN for zero-backend WebRTC -->
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
