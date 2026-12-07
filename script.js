@@ -16,6 +16,7 @@
     const inviteGroup = document.getElementById("inviteGroup");
     const roomBadge = document.getElementById("roomBadge");
     const copyLinkBtn = document.getElementById("copyLinkBtn");
+    const leaveRoomBtn = document.getElementById("leaveRoomBtn");
     const statusDot = document.getElementById("statusDot");
     const statusText = document.getElementById("statusText");
     const retryBtn = document.getElementById("retryBtn");
@@ -683,9 +684,33 @@
         });
     }
 
+    function leaveRoom() {
+        flushPointBatch();
+        resetPeer();
+        clearError();
+
+        currentRoomCode = "";
+        lastAction = null;
+        roomCodeInput.value = "";
+        inviteGroup.classList.add("hidden");
+        setStatus("Solo Mode", "");
+
+        // Remove ?room= from the URL so refreshing doesn't auto-rejoin
+        try {
+            const url = new URL(window.location.href);
+            url.searchParams.delete("room");
+            window.history.replaceState({}, "", url.toString());
+        } catch {
+            // Ignore on restricted file:// origins
+        }
+
+        appendMessage("You left the room. You're back in Solo Mode.");
+    }
+
     // Room Controls Events
     createRoomBtn.addEventListener("click", () => createRoom());
     joinRoomBtn.addEventListener("click", () => joinRoom(roomCodeInput.value));
+    leaveRoomBtn.addEventListener("click", leaveRoom);
 
     // Auto-join when 6 characters are entered or pasted
     roomCodeInput.addEventListener("input", () => {

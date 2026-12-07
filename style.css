@@ -106,6 +106,10 @@ body {
     gap: 6px;
 }
 
+.invite-group {
+    flex-wrap: wrap;
+}
+
 input[type="text"] {
     background: rgba(255, 255, 255, 0.08);
     border: 1.5px solid var(--border-chalk);
